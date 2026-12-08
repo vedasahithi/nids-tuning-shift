@@ -189,7 +189,7 @@ def t_search() -> None:
         ("Logistic reg.", "C 10^[-3,3] (7 values); α 0, 0.5, 1", "21"),
     ]
     save("T1_search", pd.DataFrame(rows, columns=["Model", "Search ranges", red("Proposals")]),
-         "Table 1. Search ranges and " + red("proposals") + " per run (RS = random search). " + red("A proposal is a candidate submitted to the fitness function, the initial population included. Repeated decoded settings are answered from memory, so the model fits are the distinct settings: 371-378 for the 400-proposal HSBOA and SBOA arms on HGB (mean 374.5 and 372.2; 368-378 in the shift-aware experiment), 373 for RS, 400 for PSO, and 39 for the 48 QRNN proposals. The ablation has 60 proposals and 60 fits for RS but 47-49 for SBOA (Section 4.3).") + " 10^[a,b] and "
+         "Table 1. Search ranges and " + red("proposals") + " per run (RS = random search; PSO 400). " + red("Fits are the distinct settings among the proposals (Section 4.3).") + " 10^[a,b] and "
          "2^[a,b] are uniform in the exponent; integers are rounded; every model also searches the class-weight power α in [0, 1]. mask = 42 "
          "coordinates in [0, 1], on if above 0.5, the most informative columns added until three are on. "
          "Without the mask, LightGBM, XGBoost, random forest and HGB use random search (32 trainings). Neural "
