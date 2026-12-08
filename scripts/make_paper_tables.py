@@ -114,7 +114,7 @@ def t_detectors() -> None:
     for k, g in df.groupby("model"):
         w = g.wall.mean()
         out.append({"Model": LABEL[k], "Val. F1": m(g.val), "Test F1": ms(g.test, sep="±"), "Test acc.": m(g.acc),
-                    "Evals": f"{int(g.evals.mean() + 0.5)}", "Min": f"{w:.0f}" if w >= 1 else "<1",
+                    "Fits": f"{int(g.evals.mean() + 0.5)}", "Min": f"{w:.0f}" if w >= 1 else "<1",
                     "_k": g.test.mean()})
     t = pd.DataFrame(out).sort_values("_k", ascending=False).drop(columns="_k")
     t.to_csv(OUT / "T2_detectors_full.csv", index=False, encoding="utf-8")      # with the test accuracy
@@ -122,7 +122,7 @@ def t_detectors() -> None:
     lr = df[df.model == "lgbm"].test.mean()
     save("T2_detectors", t.drop(columns="Test acc."),
          "Table 2. Detectors on the official split (10 classes; mean of 10 seeds, test ± sd). RS = random search; "
-         "Evals = distinct trainings per run (0 = no search; submissions are in Table 1); Min = minutes per run on one CPU thread; HP = "
+         "Fits = distinct settings trained per run (0 = no search; proposals are in Table 1); Min = minutes per run on one CPU thread; HP = "
          "hyper-parameters only. The two default rows are not searched: HGB default (20 features, α = 0.5) follows a validation-only "
          + red("18-cell pilot on three seeds; ") + "LightGBM default uses library settings with the same features and "
          f"α and is the model of Table 4 and Fig. 1 (tuned {lr:.3f}, default {lg:.3f}). † In QRNN+HSBOA the harmonic term "
@@ -188,8 +188,8 @@ def t_search() -> None:
         ("Random forest", "trees 100-400; depth 6-40; min leaf 1-10; features 0.1-1", "32"),
         ("Logistic reg.", "C 10^[-3,3] (7 values); α 0, 0.5, 1", "21"),
     ]
-    save("T1_search", pd.DataFrame(rows, columns=["Model", "Search ranges", red("Submitted")]),
-         "Table 1. Search ranges and " + red("submitted candidates") + " per run (RS = random search; PSO 400; " + red("distinct trainings, 372-375 for the 400-submission arms, are in Table 2 and Section 4.3") + "). 10^[a,b] and "
+    save("T1_search", pd.DataFrame(rows, columns=["Model", "Search ranges", red("Proposals")]),
+         "Table 1. Search ranges and " + red("proposals") + " per run (RS = random search). " + red("A proposal is a candidate submitted to the fitness function, the initial population included. Repeated decoded settings are answered from memory, so the model fits are the distinct settings: 371-378 for the 400-proposal HSBOA and SBOA arms on HGB (mean 374.5 and 372.2; 368-378 in the shift-aware experiment), 373 for RS, 400 for PSO, and 39 for the 48 QRNN proposals. The ablation has 60 proposals and 60 fits for RS but 47-49 for SBOA (Section 4.3).") + " 10^[a,b] and "
          "2^[a,b] are uniform in the exponent; integers are rounded; every model also searches the class-weight power α in [0, 1]. mask = 42 "
          "coordinates in [0, 1], on if above 0.5, the most informative columns added until three are on. "
          "Without the mask, LightGBM, XGBoost, random forest and HGB use random search (32 trainings). Neural "
@@ -236,21 +236,20 @@ def t_split() -> None:
     lab = {"total_gain_R_minus_official": "Gain R − official",
            "duplicate_exposure_R_minus_G": "Duplicates R − G",
            "class_mix_G_minus_P": "Class mix G − P",
-           "residual_shift_P_minus_official": "Shift P − official"}
+           "residual_shift_P_minus_official": "Residual P − official"}
     for k, v in lab.items():
         r = dec.loc[k]
-        rows.append({"Split": v, "Twin": "", "Macro-F1": f"{r['mean']:+.4f} ({r.ci95_low:+.4f}, {r.ci95_high:+.4f})"})
+        rows.append({"Split": v, "Twin": "", "Macro-F1": f"{r['mean']:+.4f} ({r.ci95_low:+.4f}, {r.ci95_high:+.4f})".replace("-", MINUS)})
     save("T4_split", pd.DataFrame(rows),
          "Table 4. Decomposition of the gain of a random split (default LightGBM, 10 seeds; mean ± sd, "
          "differences with 95% bootstrap intervals). Mean sizes (train / test): R and official 175,341 / 82,332; "
-         "G 175,379 / 82,294; P 175,340 / 78,777 (P keeps the official training counts and has a test side about "
-         "4% smaller in every class). Twin = share of test records with an identical training record.")
+         "G 175,379 / 82,294; P 175,340 / 78,777 (P matches the official training class counts but not the test class counts: " + red("its test side is about 4% smaller in every class") + "). The last row is a residual of the contrasts, not an isolated effect of the partition difference. Twin = share of test records with an identical training record.")
 
 
 def t_perclass() -> None:
     """Support and per-class F1 on the official test partition (results/per_class_eval)."""
     d = pd.read_csv(R / "per_class_eval" / "per_class.csv")
-    arms = [("lgbm_default", "LightGBM default"), ("hgb_hsboa", "HGB+HSBOA"), ("mlp", "MLP")]
+    arms = [("lgbm_default", "LightGBM default"), ("hgb_hsboa", "HGB + HSBOA"), ("mlp", "MLP")]
     classes = list(d[d.arm == "lgbm_default"]["class"])
     rows = []
     for c in classes:
