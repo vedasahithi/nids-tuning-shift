@@ -32,7 +32,8 @@ The official CEC data files are not used; the classical functions are transforme
 - One fixed instance per (function, dimension, transform) is drawn from `transform_seed: 2026` and shared by all
   methods and seeds, as in CEC.
 
-This gives 26 problems: 7 functions x 2 dimensions (D = 10, 30) shifted, plus 6 functions (all but
+This gives 26 problem instances: 12 shifted (6 functions x 2 dimensions, D = 10, 30), 2 of Schwefel 2.26
+(D = 10, 30; neither shifted nor rotated), plus 6 functions (all but
 Schwefel 2.26) x 2 dimensions shifted and rotated. Problem names are `shifted_D10_ackley`,
 `shifted_rotated_D30_rastrigin`, and so on.
 

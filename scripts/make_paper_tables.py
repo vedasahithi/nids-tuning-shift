@@ -243,7 +243,7 @@ def t_split() -> None:
     save("T4_split", pd.DataFrame(rows),
          "Table 4. Decomposition of the gain of a random split (default LightGBM, 10 seeds; mean ± sd, "
          "differences with 95% bootstrap intervals). Mean sizes (train / test): R and official 175,341 / 82,332; "
-         "G 175,379 / 82,294; P 175,340 / 78,777 (P matches the official training class counts but not the test class counts: " + red("its test side is about 4% smaller in every class") + "). The last row is a residual of the contrasts, not an isolated effect of the partition difference. Twin = share of test records with an identical training record.")
+         "G 175,379 / 82,294; P 175,340 / 78,777 (P " + red("matches the official training class counts, except 5 Worms records in seed 9,") + " but not the test class counts: its test side is about 4% smaller " + red("overall, varying by class") + "). The last row is a residual of the contrasts, not an isolated effect of the partition difference. Twin = share of test records with an identical training record.")
 
 
 def t_perclass() -> None:
